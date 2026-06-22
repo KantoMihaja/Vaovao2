@@ -1,0 +1,138 @@
+.backoffice {
+  display: flex;
+  width: 100%;
+  min-height: 100vh;
+}
+
+.backoffice-sidebar {
+  width: 260px;
+  flex-shrink: 0;
+  padding: 1.75rem 1rem;
+  background: var(--sidebar-bg);
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  box-shadow: 4px 0 24px rgba(15, 23, 42, 0.12);
+}
+
+.backoffice-brand {
+  display: flex;
+  flex-direction: column;
+  padding: 0 0.75rem 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.backoffice-brand span {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: -0.02em;
+}
+
+.backoffice-brand small {
+  font-size: 0.75rem;
+  color: var(--sidebar-text);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-top: 0.2rem;
+}
+
+.backoffice-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.backoffice-nav a {
+  padding: 0.7rem 0.85rem;
+  border-radius: 10px;
+  text-decoration: none;
+  color: var(--sidebar-text);
+  font-weight: 500;
+  font-size: 0.95rem;
+  transition: background 0.15s, color 0.15s;
+}
+
+.backoffice-nav a:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--sidebar-text-active);
+}
+
+.backoffice-nav a.active {
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  box-shadow: inset 3px 0 0 #818cf8;
+}
+
+.backoffice-logout {
+  margin-top: auto;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--sidebar-text);
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.backoffice-logout:hover {
+  background: rgba(239, 68, 68, 0.2);
+  border-color: rgba(239, 68, 68, 0.5);
+  color: #fecaca;
+}
+
+.backoffice-main {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  padding: 2rem 2.5rem;
+  background: var(--page-bg);
+}
+
+.backoffice-header h1 {
+  margin: 0 0 1.5rem;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--text-h);
+}
+
+.backoffice-content {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+@media (max-width: 768px) {
+  .backoffice {
+    flex-direction: column;
+  }
+
+  .backoffice-sidebar {
+    width: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 1rem;
+  }
+
+  .backoffice-brand {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .backoffice-nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    flex: 1;
+  }
+
+  .backoffice-logout {
+    margin-top: 0;
+  }
+
+  .backoffice-main {
+    padding: 1.25rem;
+  }
+}

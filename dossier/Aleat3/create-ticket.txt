@@ -1,0 +1,301 @@
+================================================================================
+  NEWAPP — DOCUMENTATION PÉDAGOGIQUE : CRÉATION DE TICKET (FRONTOFFICE)
+================================================================================
+
+Ce fichier explique simplement ce qui a été fait pour la page de création de
+ticket avec association de plusieurs assets.
+
+
+--------------------------------------------------------------------------------
+1. OBJECTIF DE LA FONCTIONNALITÉ
+--------------------------------------------------------------------------------
+
+Permettre à un utilisateur du FrontOffice de :
+
+  1. Saisir un titre, une description et une priorité
+  2. Voir la liste des assets disponibles (depuis Snipe-IT via le backend)
+  3. Cocher un ou plusieurs assets concernés par le problème
+  4. Créer un ticket enregistré dans SQLite
+
+Le ticket créé :
+
+  - est stocké dans la table tickets
+  - est lié aux assets via la table ticket_assets (relation 1 ticket → N assets)
+  - reçoit automatiquement le statut « New »
+  - reçoit la date et l'heure de création
+
+
+--------------------------------------------------------------------------------
+2. FICHIERS CRÉÉS
+--------------------------------------------------------------------------------
+
+1. server/services/tickets/createTicket.js
+
+   Rôle :
+   - Valide les données reçues (titre, priorité, assets)
+   - Génère un numéro de ticket unique (WEB-<timestamp>)
+   - Insère le ticket dans SQLite
+   - Insère une ligne ticket_assets par asset sélectionné
+   - Retourne le ticket complet avec ses asset_tags
+
+
+2. server/routes/tickets.js
+
+   Rôle :
+   - Expose POST /api/tickets
+   - Reçoit le JSON du frontend
+   - Appelle createTicket.js
+   - Renvoie { success, message, ticket }
+
+
+3. src/frontoffice/CreateTicket.jsx
+
+   Rôle :
+   - Formulaire titre / description / priorité
+   - Chargement des assets via fetchAssets()
+   - Sélection multiple par cases à cocher
+   - Envoi au backend et message de succès
+   - Réinitialisation du formulaire après création
+
+
+4. src/frontoffice/CreateTicket.css
+
+   Rôle :
+   - Styles du formulaire, de la liste d'assets et des messages
+
+
+5. create-ticket.txt
+
+   Rôle :
+   - Ce document pédagogique
+
+
+--------------------------------------------------------------------------------
+3. FICHIERS MODIFIÉS
+--------------------------------------------------------------------------------
+
+1. server/index.js
+   → Enregistrement du routeur tickets (app.use('/api', ticketsRouter))
+
+2. src/api/client.js
+   → Ajout de createTicket(payload) pour POST /api/tickets
+
+3. src/App.jsx
+   → Route /frontoffice/create-ticket → CreateTicket
+
+4. src/components/FrontofficeLayout.jsx
+   → Lien de navigation « Créer un ticket »
+
+
+--------------------------------------------------------------------------------
+4. RÔLE DE CHAQUE FICHIER (RÉCAPITULATIF)
+--------------------------------------------------------------------------------
+
+FRONTEND :
+  CreateTicket.jsx     → Page utilisateur (formulaire + sélection assets)
+  CreateTicket.css     → Apparence
+  client.js            → createTicket() et fetchAssets()
+  App.jsx              → Route /frontoffice/create-ticket
+  FrontofficeLayout    → Menu FrontOffice
+
+BACKEND :
+  routes/tickets.js    → Point d'entrée HTTP POST /api/tickets
+  createTicket.js      → Logique métier (validation + SQLite)
+  sqlite.js            → insertTicket(), insertTicketAsset(), getTicketById()
+  routes/assets.js     → GET /api/assets (liste Snipe-IT pour les checkboxes)
+
+BASE DE DONNÉES :
+  tickets              → Enregistrement principal du ticket
+  ticket_assets        → Liaison ticket ↔ asset_tag
+
+
+--------------------------------------------------------------------------------
+5. FLUX REACT → NODE.JS → SQLite
+--------------------------------------------------------------------------------
+
+Étape 1 — Chargement des assets (au montage de la page)
+
+  React CreateTicket.jsx
+    → fetchAssets()
+    → GET /api/assets
+    → Node.js appelle Snipe-IT GET /hardware (+ /users pour départements)
+    → React affiche la liste avec cases à cocher
+
+Étape 2 — Création du ticket (clic sur « Créer le ticket »)
+
+  React envoie POST /api/tickets avec le JSON :
+
+  {
+    "titre": "PC qui chauffe",
+    "description": "Très chaud après quelques minutes",
+    "priority": "Medium",
+    "assets": ["PC-001", "LAP-002"]
+  }
+
+  Node.js (createTicket.js) :
+
+  1. Vérifie titre, priorité (Low/Medium/High), au moins 1 asset
+  2. INSERT INTO tickets (titre, description, status='New', priority, date, heure…)
+  3. Récupère l'id auto-généré (lastID)
+  4. Pour chaque asset dans assets[] :
+       INSERT INTO ticket_assets (ticket_id, asset_tag)
+  5. SELECT le ticket complet + ses asset_tags
+  6. Renvoie { success: true, message: "...", ticket: { ... } }
+
+  React affiche le message de succès et vide le formulaire.
+
+
+Schéma :
+
+  React  →  POST /api/tickets  →  Node.js  →  SQLite (tickets + ticket_assets)
+  React  →  GET /api/assets    →  Node.js  →  Snipe-IT (liste pour sélection)
+
+
+--------------------------------------------------------------------------------
+6. COMMENT FONCTIONNE L'ASSOCIATION DE PLUSIEURS ASSETS
+--------------------------------------------------------------------------------
+
+Modèle relationnel :
+
+  tickets (1)  ←——→  (N) ticket_assets
+
+  Un ticket peut être lié à plusieurs assets.
+  Chaque ligne de ticket_assets contient :
+    - ticket_id  → référence le ticket créé
+    - asset_tag  → tag Snipe-IT (ex : PC-001)
+
+Exemple après création d'un ticket id=6 avec PC-001 et LAP-002 :
+
+  Table tickets :
+  | id | titre          | status | priority | ... |
+  |  6 | PC qui chauffe | New    | Medium   | ... |
+
+  Table ticket_assets :
+  | id | ticket_id | asset_tag |
+  | 10 |     6     | PC-001    |
+  | 11 |     6     | LAP-002   |
+
+Côté frontend :
+  - L'utilisateur coche plusieurs cases
+  - React construit un tableau : ["PC-001", "LAP-002"]
+  - Ce tableau est envoyé dans le champ "assets" du JSON
+
+Côté backend :
+  - createTicket.js boucle sur assets[]
+  - Appelle insertTicketAsset(ticketId, assetTag) pour chaque tag
+  - Les doublons sont évités côté frontend (Set) et par UNIQUE(ticket_id, asset_tag)
+
+
+--------------------------------------------------------------------------------
+7. CHAMPS AUTO-GÉNÉRÉS (NON SAISIS PAR L'UTILISATEUR)
+--------------------------------------------------------------------------------
+
+La table tickets contient des colonnes supplémentaires requises par le schéma :
+
+  external_ticket_number → WEB-<timestamp> (unique)
+  date_ticket            → date du jour (JJ/MM/AAAA)
+  heure_ticket           → heure actuelle (HH:MM)
+  status                 → "New" (fixe à la création)
+  created_at             → datetime SQLite (automatique)
+
+L'utilisateur ne saisit que : titre, description, priorité, assets.
+
+
+--------------------------------------------------------------------------------
+8. ENDPOINTS UTILISÉS
+--------------------------------------------------------------------------------
+
+Frontend → Backend :
+
+  GET  /api/assets          → Liste des assets (Snipe-IT) pour les checkboxes
+  POST /api/tickets         → Création du ticket + associations
+
+Exemple POST :
+
+  curl -X POST http://localhost:3001/api/tickets \
+    -H "Content-Type: application/json" \
+    -d "{\"titre\":\"PC qui chauffe\",\"description\":\"Très chaud\",\"priority\":\"Medium\",\"assets\":[\"PC-001\",\"LAP-002\"]}"
+
+Réponse attendue (201) :
+
+  {
+    "success": true,
+    "message": "Ticket créé avec 2 asset(s) associé(s)",
+    "ticket": {
+      "id": 6,
+      "titre": "PC qui chauffe",
+      "status": "New",
+      "priority": "Medium",
+      "asset_tags": ["PC-001", "LAP-002"],
+      ...
+    }
+  }
+
+
+--------------------------------------------------------------------------------
+9. COMMENT TESTER LA FONCTIONNALITÉ
+--------------------------------------------------------------------------------
+
+1. Démarrer Snipe-IT (assets disponibles)
+
+2. Terminal 1 — Backend :
+   cd f:\DOSSIERS6\EVAL4\newapp
+   npm run dev:server
+
+3. Terminal 2 — Frontend :
+   npm run dev
+
+4. Ouvrir :
+   http://localhost:5173/frontoffice/create-ticket
+
+5. Remplir le formulaire :
+   - Titre : PC qui chauffe
+   - Description : Très chaud après quelques minutes
+   - Priorité : Medium
+   - Cocher PC-001 et LAP-002
+
+6. Cliquer « Créer le ticket »
+   → Message de succès vert
+   → Formulaire vidé
+
+7. Vérifier dans le backoffice :
+   http://localhost:5173/tickets
+   → Le nouveau ticket apparaît avec statut New
+
+8. Test API direct (optionnel) :
+   curl -X POST http://localhost:3001/api/tickets \
+     -H "Content-Type: application/json" \
+     -d "{\"titre\":\"Test\",\"description\":\"\",\"priority\":\"High\",\"assets\":[\"PC-001\"]}"
+
+Erreurs possibles :
+
+  400 → Titre manquant, priorité invalide, ou aucun asset sélectionné
+  503 → Backend ou Snipe-IT indisponible (pour le chargement des assets)
+
+
+--------------------------------------------------------------------------------
+10. ORDRE DES ÉTAPES DE DÉVELOPPEMENT (POUR REPRODUIRE)
+--------------------------------------------------------------------------------
+
+  Étape 1 — Service createTicket.js (validation + INSERT SQLite)
+  Étape 2 — Route POST /api/tickets dans routes/tickets.js
+  Étape 3 — Branchement dans server/index.js
+  Étape 4 — createTicket() dans src/api/client.js
+  Étape 5 — Page CreateTicket.jsx + CreateTicket.css
+  Étape 6 — Route /frontoffice/create-ticket dans App.jsx
+  Étape 7 — Lien navigation dans FrontofficeLayout.jsx
+  Étape 8 — Documentation create-ticket.txt
+
+
+--------------------------------------------------------------------------------
+11. DÉPENDANCES
+--------------------------------------------------------------------------------
+
+Aucune nouvelle dépendance npm.
+
+Réutilisation de :
+  express, sqlite3  → Backend + SQLite
+  axios             → Client HTTP frontend et Snipe-IT
+  react-router-dom  → Routing FrontOffice
+
+================================================================================

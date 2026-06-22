@@ -1,0 +1,99 @@
+.frontoffice {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  background: var(--page-bg);
+}
+
+.frontoffice-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1rem 2.5rem;
+  background: var(--header-gradient);
+  box-shadow: 0 4px 20px rgba(99, 102, 241, 0.25);
+}
+
+.frontoffice-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.frontoffice-brand span {
+  font-weight: 700;
+  color: #fff;
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+}
+
+.frontoffice-brand small {
+  font-size: 0.7rem;
+  color: rgba(255, 255, 255, 0.75);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.frontoffice-nav {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.frontoffice-nav a {
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  text-decoration: none;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.9rem;
+  font-weight: 500;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  transition: background 0.15s, color 0.15s;
+}
+
+.frontoffice-nav a:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+}
+
+.frontoffice-nav a.active {
+  background: #fff;
+  color: var(--accent-dark);
+  border-color: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.frontoffice-main {
+  flex: 1;
+  width: 100%;
+  padding: 2rem 2.5rem 3rem;
+}
+
+.frontoffice-title {
+  margin: 0 0 1.5rem;
+  font-size: 1.85rem !important;
+  font-weight: 700 !important;
+  color: var(--text-h);
+  letter-spacing: -0.02em !important;
+}
+
+.frontoffice-content {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+@media (max-width: 768px) {
+  .frontoffice-header {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 1rem 1.25rem;
+  }
+
+  .frontoffice-main {
+    padding: 1.25rem;
+  }
+}

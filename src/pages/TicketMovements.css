@@ -1,0 +1,207 @@
+.ticket-movements-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.ticket-movements-description {
+  margin: 0;
+  padding: 1rem 1.15rem;
+  font-size: 0.95rem;
+  background: var(--bg);
+  border-radius: 12px;
+  border-left: 4px solid var(--accent);
+  box-shadow: var(--card-shadow);
+}
+
+.ticket-movements-message {
+  margin: 0;
+  color: var(--text);
+}
+
+.ticket-movements-error {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  background: rgba(220, 38, 38, 0.1);
+  color: #dc2626;
+}
+
+.ticket-movements-success {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  background: rgba(22, 163, 74, 0.12);
+  color: #15803d;
+}
+
+.ticket-movements-table-wrapper {
+  overflow-x: auto;
+  border-radius: 12px;
+  box-shadow: var(--card-shadow);
+  background: var(--bg);
+}
+
+.ticket-movements-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.ticket-movements-table th,
+.ticket-movements-table td {
+  padding: 0.75rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.ticket-movements-table th {
+  background: rgba(14, 165, 233, 0.08);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ticket-movements-title {
+  max-width: 220px;
+}
+
+.ticket-movements-type {
+  display: inline-block;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.ticket-movements-type.type-closed {
+  background: rgba(22, 163, 74, 0.15);
+  color: #15803d;
+}
+
+.ticket-movements-type.type-reopen {
+  background: rgba(234, 88, 12, 0.15);
+  color: #c2410c;
+}
+
+.ticket-movements-edit-btn,
+.ticket-movements-link {
+  display: inline-block;
+  margin-right: 0.5rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.ticket-movements-edit-btn {
+  border: none;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+.ticket-movements-link {
+  color: var(--accent);
+  border: 1px solid rgba(14, 165, 233, 0.35);
+}
+
+.ticket-movements-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 1rem;
+}
+
+.ticket-movements-modal {
+  width: 100%;
+  max-width: 440px;
+  padding: 1.5rem;
+  border-radius: 16px;
+  background: var(--bg);
+  box-shadow: var(--card-shadow);
+}
+
+.ticket-movements-modal h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.15rem;
+}
+
+.ticket-movements-modal-subtitle {
+  margin: 0 0 1.25rem;
+  color: var(--text);
+  font-size: 0.95rem;
+}
+
+.ticket-movements-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.ticket-movements-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+.ticket-movements-form select,
+.ticket-movements-form input[type='number'] {
+  padding: 0.55rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid rgba(15, 23, 42, 0.15);
+  font-size: 0.95rem;
+}
+
+.ticket-movements-fieldset {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+}
+
+.ticket-movements-fieldset legend {
+  font-weight: 600;
+  padding: 0 0.25rem;
+}
+
+.ticket-movements-fieldset label {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 500;
+  margin-top: 0.5rem;
+}
+
+.ticket-movements-modal-actions {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.ticket-movements-save-btn,
+.ticket-movements-cancel-btn {
+  padding: 0.55rem 1.1rem;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ticket-movements-save-btn {
+  border: none;
+  background: var(--accent);
+  color: #fff;
+}
+
+.ticket-movements-cancel-btn {
+  border: 1px solid rgba(15, 23, 42, 0.15);
+  background: transparent;
+  color: var(--text-h);
+}

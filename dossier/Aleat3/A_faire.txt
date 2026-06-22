@@ -1,0 +1,16 @@
+# Ticket :
+1)
+    - si Status 'Closed' , misy boite de dialogue afaka inserena
+    ny total cost any
+    -a inserer dans sqlite
+
+2) Nouvelle page : Tableau de cout
+    -en-tete : Category de l'asset_tag , Total cost
+    -fonctionnement total cost : total / isany assets categorie
+
+Category laptop : 100
+Lap-002 : 50
+Lap-001 : 50
+
+
+

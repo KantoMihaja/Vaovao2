@@ -1,0 +1,362 @@
+================================================================================
+  NEWAPP — DOCUMENTATION PÉDAGOGIQUE : FRONTOFFICE — LISTE DES ASSETS
+================================================================================
+
+Ce fichier explique simplement ce qui a été fait pour la page FrontOffice
+« Liste des éléments avec recherche multicritère ».
+
+Il est écrit pour un étudiant qui revient sur le projet plusieurs jours plus tard.
+
+
+--------------------------------------------------------------------------------
+1. OBJECTIF DE LA FONCTIONNALITÉ
+--------------------------------------------------------------------------------
+
+Le FrontOffice est la partie publique de NewAPP (sans login backoffice).
+
+Cette fonctionnalité permet à un utilisateur de :
+
+  - Voir TOUS les assets (éléments) enregistrés dans Snipe-IT
+  - Rechercher des assets selon PLUSIEURS critères en même temps
+  - Consulter les résultats dans un TABLEAU
+
+Les critères de recherche disponibles :
+
+  - Asset Tag       (ex : PC-001)
+  - Nom             (ex : Poste RH)
+  - Catégorie       (ex : Desktop)
+  - Statut          (ex : Deployed)
+  - Entreprise      (ex : Acme)
+  - Département     (ex : IT)
+  - Utilisateur     (ex : Jean Dupont)
+
+IMPORTANT : React ne parle JAMAIS directement à Snipe-IT.
+Le token API reste secret côté serveur Node.js.
+
+
+--------------------------------------------------------------------------------
+2. FICHIERS CRÉÉS
+--------------------------------------------------------------------------------
+
+1. server/services/assets/listAssets.js
+
+   Rôle :
+   - Appelle Snipe-IT GET /hardware pour récupérer tous les assets
+   - Transforme chaque asset en objet simple (asset_tag, name, category…)
+   - Filtre les résultats selon les critères reçus (recherche partielle)
+   - Retourne { total, assets }
+
+
+2. server/routes/assets.js
+
+   Rôle :
+   - Expose la route GET /api/assets
+   - Lit les critères dans req.query (paramètres URL)
+   - Vérifie que SNIPEIT_API_TOKEN est configuré
+   - Appelle listAssets.js et renvoie le JSON au frontend
+
+
+3. src/frontoffice/AssetsList.jsx
+
+   Rôle :
+   - Page React du FrontOffice
+   - Formulaire de recherche multicritère (7 champs)
+   - Boutons « Rechercher » et « Réinitialiser »
+   - Tableau des résultats avec les 7 colonnes demandées
+   - Charge tous les assets au premier affichage
+
+
+4. src/frontoffice/AssetsList.css
+
+   Rôle :
+   - Styles du formulaire, des boutons et du tableau
+
+
+5. src/components/FrontofficeLayout.jsx
+
+   Rôle :
+   - Layout commun du FrontOffice (en-tête, navigation)
+   - Distinct du BackofficeLayout (pas de login, pas de sidebar admin)
+
+
+6. src/components/FrontofficeLayout.css
+
+   Rôle :
+   - Styles du layout FrontOffice
+
+
+7. frontoffice-assets.txt
+
+   Rôle :
+   - Ce document pédagogique
+
+
+--------------------------------------------------------------------------------
+3. FICHIERS MODIFIÉS
+--------------------------------------------------------------------------------
+
+1. server/index.js
+
+   Pourquoi :
+   - Enregistrement du routeur assets : app.use('/api', assetsRouter)
+
+
+2. src/api/client.js
+
+   Pourquoi :
+   - Ajout de fetchAssets(criteria) pour appeler GET /api/assets
+   - Envoie les critères remplis comme paramètres de requête (?asset_tag=…)
+
+
+3. src/App.jsx
+
+   Pourquoi :
+   - Ajout de la route publique /frontoffice/assets → composant AssetsList
+   - Pas de ProtectedRoute : accessible sans code secret backoffice
+
+
+--------------------------------------------------------------------------------
+4. RÔLE DE CHAQUE FICHIER (RÉCAPITULATIF)
+--------------------------------------------------------------------------------
+
+COUCHE FRONTEND (React) :
+  AssetsList.jsx       → Interface utilisateur (formulaire + tableau)
+  AssetsList.css       → Apparence de la page
+  FrontofficeLayout    → En-tête « NewAPP FrontOffice »
+  client.js            → Fonction fetchAssets() — appelle le backend
+  App.jsx              → Route /frontoffice/assets
+
+COUCHE BACKEND (Node.js / Express) :
+  routes/assets.js     → Point d'entrée HTTP GET /api/assets
+  listAssets.js        → Logique métier : Snipe-IT + filtrage
+  index.js             → Branche le routeur sur /api
+  config.js            → Lit SNIPEIT_API_URL et SNIPEIT_API_TOKEN (.env)
+  snipeit/client.js    → createSnipeItClient(), fetchAllRows() (réutilisés)
+
+COUCHE DONNÉES :
+  Snipe-IT API         → GET /api/v1/hardware (source des assets)
+
+
+--------------------------------------------------------------------------------
+5. FLUX REACT → NODE.JS → SNIPE-IT
+--------------------------------------------------------------------------------
+
+Schéma étape par étape :
+
+  1. L'utilisateur ouvre http://localhost:5173/frontoffice/assets
+
+  2. React (AssetsList.jsx) appelle fetchAssets() au chargement
+     → GET http://localhost:5173/api/assets
+     (Vite proxy redirige vers http://localhost:3001/api/assets)
+
+  3. Express (routes/assets.js) reçoit la requête
+     → Lit les critères dans l'URL : ?category=Desktop&company=Acme
+     → Appelle listAssets(criteria)
+
+  4. listAssets.js crée un client Axios Snipe-IT (Bearer Token depuis .env)
+     → GET http://127.0.0.1:8000/api/v1/hardware?limit=500&offset=0
+     → Puis offset=500, 1000… jusqu'à récupérer TOUS les assets
+
+  5. listAssets.js filtre les assets en mémoire selon les critères
+
+  6. Node.js renvoie au frontend :
+     {
+       "success": true,
+       "total": 2,
+       "assets": [
+         {
+           "id": 1,
+           "asset_tag": "PC-001",
+           "name": "Poste RH",
+           "category": "Desktop",
+           "status": "Deployed",
+           "company": "Acme",
+           "department": "RH",
+           "user": "Jean Dupont"
+         }
+       ],
+       "criteria": { "category": "Desktop" }
+     }
+
+  7. React affiche le nombre de résultats et remplit le tableau
+
+
+Pourquoi cette architecture ?
+
+  - Le token Snipe-IT ne quitte jamais le serveur
+  - Le frontend reçoit un JSON simple, adapté à l'affichage
+  - On peut changer Snipe-IT sans modifier React
+
+
+--------------------------------------------------------------------------------
+6. COMMENT FONCTIONNE LA RECHERCHE MULTICRITÈRE
+--------------------------------------------------------------------------------
+
+Principe :
+
+  - Chaque champ du formulaire correspond à un paramètre URL
+  - Seuls les champs REMPLIS sont envoyés au backend
+  - Un champ vide = pas de filtre sur ce critère
+
+Exemple :
+
+  Formulaire :
+    Catégorie = "Desk"
+    Statut    = "Deploy"
+    (tous les autres champs vides)
+
+  Requête :
+    GET /api/assets?category=Desk&status=Deploy
+
+Filtrage côté serveur (listAssets.js) :
+
+  - Pour chaque asset, on extrait les 7 valeurs affichables
+  - On vérifie que CHAQUE critère renseigné est contenu dans la valeur
+    (recherche partielle, insensible à la casse)
+  - Tous les critères actifs sont combinés en AND (ET logique)
+
+Exemples :
+
+  asset_tag = "PC"     → trouve PC-001, PC-002, LAPTOP-PC-99
+  category = "desk"    → trouve "Desktop", "desk pro", etc.
+  user = "jean"        → trouve "Jean Dupont", "jean.martin@…"
+
+Au chargement initial (sans critère) :
+  → Tous les assets Snipe-IT sont affichés
+
+
+--------------------------------------------------------------------------------
+7. COMMENT TESTER LA FONCTIONNALITÉ
+--------------------------------------------------------------------------------
+
+Prérequis :
+
+  - Snipe-IT démarré (port 8000)
+  - Des assets importés (via backoffice Import ou Snipe-IT directement)
+  - SNIPEIT_API_TOKEN renseigné dans .env
+
+Étape 1 — Démarrer le backend :
+
+  cd f:\DOSSIERS6\EVAL4\newapp
+  npm run dev:server
+
+  Vérifier dans la console :
+  - MySQL connecté
+  - Snipe-IT API : http://127.0.0.1:8000/api/v1
+  - SQLite connecté
+  - NewAPP backend démarré sur http://localhost:3001
+
+Étape 2 — Démarrer le frontend :
+
+  npm run dev
+
+Étape 3 — Ouvrir la page :
+
+  http://localhost:5173/frontoffice/assets
+
+  → Le tableau doit lister tous les assets
+  → Pas besoin de se connecter au backoffice
+
+Étape 4 — Tester la recherche :
+
+  - Saisir "Desktop" dans Catégorie → cliquer Rechercher
+  - Saisir un asset tag partiel → Rechercher
+  - Combiner plusieurs critères
+  - Cliquer Réinitialiser → tous les assets réapparaissent
+
+Étape 5 — Test API direct (optionnel) :
+
+  # Tous les assets
+  curl http://localhost:3001/api/assets
+
+  # Recherche multicritère
+  curl "http://localhost:3001/api/assets?category=Desktop&status=Deployed"
+
+  Réponse attendue :
+  {
+    "success": true,
+    "total": 3,
+    "assets": [ ... ],
+    "criteria": { "category": "Desktop", "status": "Deployed" }
+  }
+
+Si erreur 503 :
+  → SNIPEIT_API_TOKEN manquant dans .env
+
+Si total = 0 :
+  → Importer des assets via le backoffice (/import)
+
+
+--------------------------------------------------------------------------------
+8. ENDPOINTS UTILISÉS
+--------------------------------------------------------------------------------
+
+Frontend → Backend NewAPP :
+
+  GET /api/assets
+  GET /api/assets?asset_tag=PC&name=Poste&category=Desktop&status=Deployed
+      &company=Acme&department=IT&user=Jean
+
+  URL complète via proxy Vite :
+  http://localhost:5173/api/assets?...
+
+Backend NewAPP → Snipe-IT :
+
+  GET /api/v1/hardware?limit=500&offset=0
+  GET /api/v1/hardware?limit=500&offset=500
+  (pagination automatique via fetchAllRows)
+
+Headers Snipe-IT :
+  Authorization: Bearer <SNIPEIT_API_TOKEN>
+  Accept: application/json
+
+
+--------------------------------------------------------------------------------
+9. DÉPENDANCES INSTALLÉES
+--------------------------------------------------------------------------------
+
+Aucune nouvelle dépendance npm n'a été ajoutée pour cette fonctionnalité.
+
+On réutilise les packages déjà présents dans le projet :
+
+  axios       → Client HTTP (frontend client.js + backend snipeit/client.js)
+  express     → Serveur HTTP et routes
+  dotenv      → Variables d'environnement (.env)
+  react       → Interface FrontOffice
+  react-router-dom → Route /frontoffice/assets
+
+Configuration .env requise (déjà existante) :
+
+  SNIPEIT_API_URL=http://127.0.0.1:8000/api/v1
+  SNIPEIT_API_TOKEN=votre_token_api
+
+
+--------------------------------------------------------------------------------
+10. ORDRE DES ÉTAPES DE DÉVELOPPEMENT (POUR REPRODUIRE)
+--------------------------------------------------------------------------------
+
+  Étape 1 — Service backend listAssets.js (Snipe-IT + filtrage)
+  Étape 2 — Route GET /api/assets dans routes/assets.js
+  Étape 3 — Branchement dans server/index.js
+  Étape 4 — fetchAssets() dans src/api/client.js
+  Étape 5 — Layout FrontOffice (FrontofficeLayout.jsx)
+  Étape 6 — Page AssetsList.jsx + AssetsList.css
+  Étape 7 — Route /frontoffice/assets dans App.jsx
+  Étape 8 — Documentation frontoffice-assets.txt
+
+
+--------------------------------------------------------------------------------
+11. DIFFÉRENCE BACKOFFICE / FRONTOFFICE
+--------------------------------------------------------------------------------
+
+  Backoffice (/dashboard, /import, /tickets…) :
+    - Protégé par code secret (ProtectedRoute)
+    - Administration : import, reset, dashboard interne
+
+  FrontOffice (/frontoffice/assets) :
+    - Public (pas de login)
+    - Consultation des assets pour les utilisateurs finaux
+    - Prochaine étape prévue : création de tickets
+
+
+================================================================================

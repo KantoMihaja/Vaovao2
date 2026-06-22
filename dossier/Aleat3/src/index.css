@@ -1,0 +1,101 @@
+:root {
+  --text: #64748b;
+  --text-h: #0f172a;
+  --bg: #ffffff;
+  --page-bg: #f1f5f9;
+  --border: #e2e8f0;
+  --code-bg: #f8fafc;
+  --accent: #6366f1;
+  --accent-dark: #4f46e5;
+  --accent-light: #818cf8;
+  --accent-bg: rgba(99, 102, 241, 0.1);
+  --accent-border: rgba(99, 102, 241, 0.35);
+  --front-accent: #0ea5e9;
+  --front-accent-dark: #0284c7;
+  --front-accent-bg: rgba(14, 165, 233, 0.1);
+  --sidebar-bg: linear-gradient(180deg, #1e1b4b 0%, #312e81 55%, #3730a3 100%);
+  --sidebar-text: #c7d2fe;
+  --sidebar-text-active: #ffffff;
+  --header-gradient: linear-gradient(135deg, #0ea5e9 0%, #6366f1 50%, #8b5cf6 100%);
+  --card-shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 4px 12px rgba(15, 23, 42, 0.06);
+  --shadow:
+    rgba(15, 23, 42, 0.1) 0 10px 25px -5px,
+    rgba(15, 23, 42, 0.05) 0 4px 10px -2px;
+
+  --sans: 'Segoe UI', system-ui, Roboto, sans-serif;
+  --heading: 'Segoe UI', system-ui, Roboto, sans-serif;
+  --mono: ui-monospace, Consolas, monospace;
+
+  font: 16px/1.5 var(--sans);
+  color-scheme: light;
+  color: var(--text);
+  background: var(--page-bg);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text: #94a3b8;
+    --text-h: #f1f5f9;
+    --bg: #1e293b;
+    --page-bg: #0f172a;
+    --border: #334155;
+    --code-bg: #1e293b;
+    --accent: #818cf8;
+    --accent-dark: #6366f1;
+    --accent-light: #a5b4fc;
+    --accent-bg: rgba(129, 140, 248, 0.15);
+    --accent-border: rgba(129, 140, 248, 0.4);
+    --front-accent: #38bdf8;
+    --front-accent-dark: #0ea5e9;
+    --front-accent-bg: rgba(56, 189, 248, 0.12);
+    --sidebar-bg: linear-gradient(180deg, #0f172a 0%, #1e1b4b 100%);
+    --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 4px 12px rgba(0, 0, 0, 0.2);
+    --shadow:
+      rgba(0, 0, 0, 0.4) 0 10px 25px -5px,
+      rgba(0, 0, 0, 0.25) 0 4px 10px -2px;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  background: var(--page-bg);
+}
+
+#root {
+  width: 100%;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+
+h1,
+h2 {
+  font-family: var(--heading);
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+p {
+  margin: 0;
+}
+
+code {
+  font-family: var(--mono);
+  font-size: 0.875em;
+  padding: 0.15em 0.4em;
+  border-radius: 4px;
+  background: var(--accent-bg);
+  color: var(--accent-dark);
+}

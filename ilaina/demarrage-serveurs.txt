@@ -1,0 +1,159 @@
+================================================================================
+  NEWAPP — COMMENT LANCER TOUS LES SERVEURS
+================================================================================
+
+Ce fichier explique comment démarrer NewAPP (frontend + backend Node.js)
+et les services dont elle dépend.
+
+
+--------------------------------------------------------------------------------
+1. PRÉREQUIS AVANT DE LANCER NEWAPP
+--------------------------------------------------------------------------------
+
+A) Node.js installé sur la machine
+   → Vérifier : node -v
+   → Vérifier : npm -v
+
+B) Snipe-IT démarré (ExistingApp)
+   → URL habituelle : http://127.0.0.1:8000
+   → MySQL Snipe-IT doit tourner (base snipeit)
+
+C) Fichier .env configuré dans le dossier newapp
+   → Copier .env.example vers .env si ce n'est pas déjà fait
+   → Renseigner au minimum :
+      DB_PASSWORD=...          (mot de passe MySQL Snipe-IT)
+      SNIPEIT_API_TOKEN=...    (token API généré dans Snipe-IT)
+
+D) Dépendances npm installées (une seule fois)
+   → Ouvrir un terminal dans le dossier newapp :
+      cd f:\DOSSIERS6\EVAL4\newapp
+      npm install
+
+
+--------------------------------------------------------------------------------
+2. LES DEUX SERVEURS NEWAPP (OBLIGATOIRES)
+--------------------------------------------------------------------------------
+
+NewAPP = 2 processus Node.js à lancer en parallèle dans 2 terminaux.
+
+
+TERMINAL 1 — BACKEND (API Express / Node.js)
+--------------------------------------------
+
+  cd f:\DOSSIERS6\EVAL4\newapp
+  npm run dev:server
+
+  Équivalent direct :
+  nodemon server/index.js
+
+  Port : 3001
+  URL  : http://localhost:3001
+
+  Messages attendus au démarrage :
+    MySQL connecté : snipeit@127.0.0.1
+    Snipe-IT API : http://127.0.0.1:8000/api/v1
+    SQLite connecté : ...\data\newapp.db
+    NewAPP backend démarré sur http://localhost:3001
+
+  Rôle :
+    - API REST (/api/tickets, /api/assets, /api/import-assets, etc.)
+    - Connexion Snipe-IT + SQLite + MySQL
+
+
+TERMINAL 2 — FRONTEND (React / Vite)
+-------------------------------------
+
+  cd f:\DOSSIERS6\EVAL4\newapp
+  npm run dev
+
+  Port : 5173
+  URL  : http://localhost:5173
+
+  Rôle :
+    - Interface React (Backoffice + FrontOffice)
+    - Proxy /api → http://localhost:3001 (configuré dans vite.config.js)
+
+
+--------------------------------------------------------------------------------
+3. ORDRE DE DÉMARRAGE RECOMMANDÉ
+--------------------------------------------------------------------------------
+
+  1. Démarrer Snipe-IT (Docker, Laragon, WAMP, etc.)
+  2. Démarrer le backend NewAPP  → npm run dev:server
+  3. Démarrer le frontend NewAPP → npm run dev
+  4. Ouvrir le navigateur → http://localhost:5173
+
+
+--------------------------------------------------------------------------------
+4. URLS UTILES
+--------------------------------------------------------------------------------
+
+  Frontend NewAPP (tout passe par ici) :
+    http://localhost:5173                    → Login backoffice
+    http://localhost:5173/dashboard          → Dashboard
+    http://localhost:5173/frontoffice/assets → Liste des éléments
+    http://localhost:5173/frontoffice/create-ticket → Créer un ticket
+
+  Backend NewAPP (test direct, optionnel) :
+    http://localhost:3001/api/health
+    http://localhost:3001/api/dashboard/assets
+    http://localhost:3001/api/assets
+
+  Snipe-IT (ExistingApp) :
+    http://127.0.0.1:8000
+
+
+--------------------------------------------------------------------------------
+5. ARRÊTER LES SERVEURS
+--------------------------------------------------------------------------------
+
+  Dans chaque terminal où un serveur tourne :
+    Ctrl + C
+
+  Si un port reste bloqué (3001 ou 5173), fermer le terminal ou tuer
+  le processus Node.js correspondant.
+
+
+--------------------------------------------------------------------------------
+6. PROBLÈMES FRÉQUENTS
+--------------------------------------------------------------------------------
+
+  Erreur 404 sur /api/... dans le navigateur
+  → Le backend (terminal 1) n'est pas démarré ou pas redémarré
+  → Relancer : npm run dev:server
+
+  ERREUR MySQL au démarrage du backend
+  → Vérifier DB_PASSWORD dans .env
+  → Vérifier que MySQL et Snipe-IT tournent
+
+  SNIPEIT_API_TOKEN manquant
+  → Générer un token dans Snipe-IT (Profil → API Keys)
+  → Ou : php artisan snipeit:make-api-key --user_id=1 --name=NewAPP --key-only
+
+  Page blanche ou erreur réseau
+  → Vérifier que les DEUX terminaux (dev + dev:server) sont actifs
+
+
+--------------------------------------------------------------------------------
+7. COMMANDES COMPLÉMENTAIRES (OPTIONNEL)
+--------------------------------------------------------------------------------
+
+  Build production du frontend :
+    npm run build
+
+  Prévisualiser le build :
+    npm run preview
+
+  Lancer le backend SANS nodemon (redémarrage manuel) :
+    node server/index.js
+
+
+--------------------------------------------------------------------------------
+8. RÉCAPITULATIF RAPIDE
+--------------------------------------------------------------------------------
+
+  Terminal 1 :  cd f:\DOSSIERS6\EVAL4\newapp  &&  npm run dev:server
+  Terminal 2 :  cd f:\DOSSIERS6\EVAL4\newapp  &&  npm run dev
+  Navigateur :  http://localhost:5173
+
+================================================================================

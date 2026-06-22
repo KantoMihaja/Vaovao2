@@ -1,0 +1,288 @@
+================================================================================
+  NEWAPP — DOCUMENTATION PÉDAGOGIQUE : FONCTIONNALITÉ DASHBOARD
+================================================================================
+
+Ce fichier explique simplement ce qui a été fait pour la page Dashboard.
+Il est écrit pour un étudiant qui revient sur le projet plusieurs jours plus tard.
+
+
+--------------------------------------------------------------------------------
+1. OBJECTIF DE LA FONCTIONNALITÉ
+--------------------------------------------------------------------------------
+
+Le Dashboard affiche un résumé des équipements (assets) stockés dans Snipe-IT :
+
+  - Le nombre TOTAL d'assets
+  - Le détail par TYPE (Desktop, Laptop, Tablet, Smartphone, Projector, etc.)
+
+Le "type" correspond à la CATÉGORIE de l'asset dans Snipe-IT
+(exemple : un Dell OptiPlex est souvent dans la catégorie "Desktop").
+
+Les données viennent de Snipe-IT via son API REST, pas directement depuis React.
+
+
+--------------------------------------------------------------------------------
+2. ARCHITECTURE UTILISÉE
+--------------------------------------------------------------------------------
+
+On utilise une architecture en 3 couches :
+
+  React (frontend)  →  Node.js (backend)  →  Snipe-IT API (MySQL)
+
+Pourquoi ne pas connecter React directement à Snipe-IT ?
+
+  - Le token API Snipe-IT reste secret côté serveur (.env)
+  - Le backend peut calculer les statistiques avant de renvoyer un JSON simple
+  - C'est la même architecture que pour l'import assets et le reset
+
+Schéma du flux :
+
+  1. L'utilisateur ouvre /dashboard dans le backoffice
+  2. React appelle GET /api/dashboard/assets (backend NewAPP)
+  3. Node.js appelle GET /api/v1/hardware (Snipe-IT) avec le Bearer Token
+  4. Node.js compte les assets et les regroupe par catégorie
+  5. Node.js renvoie { total, byType } en JSON
+  6. React affiche le total et un tableau par type
+
+
+--------------------------------------------------------------------------------
+3. FICHIERS CRÉÉS
+--------------------------------------------------------------------------------
+
+1. Création du fichier :
+   server/services/dashboard/assetStats.js
+
+   Rôle :
+   - Appelle l'API Snipe-IT pour récupérer TOUS les assets (avec pagination)
+   - Compte le total
+   - Regroupe par nom de catégorie (type)
+   - Retourne { total, byType }
+
+
+2. Création du fichier :
+   server/routes/dashboard.js
+
+   Rôle :
+   - Expose la route GET /api/dashboard/assets
+   - Vérifie que SNIPEIT_API_TOKEN est configuré
+   - Appelle assetStats.js et renvoie le JSON au frontend
+
+
+3. Création du fichier :
+   src/pages/Dashboard.css
+
+   Rôle :
+   - Styles de la page Dashboard (carte total, tableau, barres de progression)
+
+
+4. Création du fichier :
+   dashboard.txt
+
+   Rôle :
+   - Ce document pédagogique
+
+
+--------------------------------------------------------------------------------
+4. FICHIERS MODIFIÉS
+--------------------------------------------------------------------------------
+
+1. Modification du fichier :
+   src/pages/Dashboard.jsx
+
+   Pourquoi :
+   - Avant : page placeholder avec texte "bientôt disponible"
+   - Après : appelle l'API, affiche le total et le tableau par type
+
+
+2. Modification du fichier :
+   src/api/client.js
+
+   Pourquoi :
+   - Ajout de la fonction fetchDashboardAssets() pour appeler GET /api/dashboard/assets
+
+
+3. Modification du fichier :
+   server/index.js
+
+   Pourquoi :
+   - Enregistrement du nouveau routeur dashboard (app.use('/api', dashboardRouter))
+
+
+4. Modification du fichier :
+   server/services/snipeit/client.js
+
+   Pourquoi :
+   - Ajout de fetchAllRows() : récupère toutes les pages d'un endpoint Snipe-IT
+     (Snipe-IT limite le nombre de résultats par requête → il faut paginer)
+
+
+--------------------------------------------------------------------------------
+5. ORDRE EXACT DES ÉTAPES RÉALISÉES
+--------------------------------------------------------------------------------
+
+Étape 1 — Backend : helper de pagination Snipe-IT
+  → Ajout de fetchAllRows() dans client.js
+
+Étape 2 — Backend : logique métier des statistiques
+  → Création de assetStats.js (calcul total + par type)
+
+Étape 3 — Backend : route API
+  → Création de dashboard.js avec GET /api/dashboard/assets
+
+Étape 4 — Backend : branchement
+  → Modification de index.js pour activer la route
+
+Étape 5 — Frontend : client API
+  → Ajout de fetchDashboardAssets() dans client.js
+
+Étape 6 — Frontend : interface
+  → Réécriture de Dashboard.jsx + création de Dashboard.css
+
+Étape 7 — Documentation
+  → Création de dashboard.txt
+
+
+--------------------------------------------------------------------------------
+6. CIRCULATION DES DONNÉES (DÉTAIL)
+--------------------------------------------------------------------------------
+
+Exemple concret si Snipe-IT contient 3 assets :
+  - PC-001 → catégorie Desktop
+  - LAP-002 → catégorie Laptop
+  - TAB-003 → catégorie Tablet
+
+A) Snipe-IT renvoie (via GET /api/v1/hardware) :
+
+   {
+     "total": 3,
+     "rows": [
+       { "asset_tag": "PC-001", "category": { "name": "Desktop" }, ... },
+       { "asset_tag": "LAP-002", "category": { "name": "Laptop" }, ... },
+       { "asset_tag": "TAB-003", "category": { "name": "Tablet" }, ... }
+     ]
+   }
+
+B) Node.js (assetStats.js) calcule :
+
+   {
+     "total": 3,
+     "byType": [
+       { "name": "Desktop", "count": 1 },
+       { "name": "Laptop", "count": 1 },
+       { "name": "Tablet", "count": 1 }
+     ]
+   }
+
+C) React affiche :
+   - Carte : "Total assets → 3"
+   - Tableau : Desktop 1 | Laptop 1 | Tablet 1 (avec barres %)
+
+
+--------------------------------------------------------------------------------
+7. ENDPOINTS UTILISÉS
+--------------------------------------------------------------------------------
+
+Frontend → Backend :
+  GET http://localhost:5173/api/dashboard/assets
+  (proxy Vite vers http://localhost:3001/api/dashboard/assets)
+
+Backend → Snipe-IT :
+  GET http://127.0.0.1:8000/api/v1/hardware?limit=500&offset=0
+  (puis offset=500, 1000… tant qu'il reste des assets)
+
+Headers Snipe-IT :
+  Authorization: Bearer <SNIPEIT_API_TOKEN>
+
+
+--------------------------------------------------------------------------------
+8. CONFIGURATION REQUISE (.env)
+--------------------------------------------------------------------------------
+
+  SNIPEIT_API_URL=http://127.0.0.1:8000/api/v1
+  SNIPEIT_API_TOKEN=votre_token_api
+
+Sans token → erreur 503 avec message explicite.
+
+
+--------------------------------------------------------------------------------
+9. COMMENT TESTER
+--------------------------------------------------------------------------------
+
+1. Démarrer Snipe-IT (doit être accessible sur le port 8000)
+
+2. Terminal 1 — Backend :
+   cd f:\DOSSIERS6\EVAL4\newapp
+   npm run dev:server
+
+   Vérifier :
+   - MySQL connecté
+   - Snipe-IT API : http://127.0.0.1:8000/api/v1
+
+3. Terminal 2 — Frontend :
+   npm run dev
+
+4. Ouvrir le backoffice → se connecter avec le code secret → Dashboard
+
+5. Test API direct (optionnel) :
+   curl http://localhost:3001/api/dashboard/assets
+
+   Réponse attendue :
+   {
+     "success": true,
+     "total": 5,
+     "byType": [
+       { "name": "Desktop", "count": 2 },
+       { "name": "Laptop", "count": 3 }
+     ]
+   }
+
+6. Si total = 0 :
+   - Importer des assets via la page Import
+   - Recharger le Dashboard
+
+
+--------------------------------------------------------------------------------
+10. RÉCAPITULATIF DES FICHIERS
+--------------------------------------------------------------------------------
+
+CRÉÉS :
+  server/services/dashboard/assetStats.js
+  server/routes/dashboard.js
+  src/pages/Dashboard.css
+  dashboard.txt
+
+MODIFIÉS :
+  src/pages/Dashboard.jsx
+  src/api/client.js
+  server/index.js
+  server/services/snipeit/client.js
+
+INCHANGÉS (mais utilisés) :
+  server/config.js          → SNIPEIT_API_URL et SNIPEIT_API_TOKEN
+  vite.config.js            → proxy /api vers port 3001
+  src/components/BackofficeLayout.jsx → layout commun du backoffice
+
+
+--------------------------------------------------------------------------------
+11. MISE À JOUR — TICKETS PAR STATUS (SQLite)
+--------------------------------------------------------------------------------
+
+Objectif :
+  Afficher sur le Dashboard le nombre total de tickets et le détail par status
+  (New, In Progress, Closed, etc.) depuis la base SQLite locale.
+
+Fichier créé :
+  server/services/dashboard/ticketStats.js
+  → Requête SQL GROUP BY status sur la table tickets
+
+Fichiers modifiés :
+  server/routes/dashboard.js     → GET /api/dashboard/tickets
+  src/api/client.js              → fetchDashboardTickets()
+  src/pages/Dashboard.jsx        → 2 colonnes : assets + tickets
+  src/pages/Dashboard.css        → grille 2 panneaux
+
+Flux tickets :
+  React → GET /api/dashboard/tickets → Node.js → SQLite (table tickets)
+  → { total, byStatus: [{ name: "New", count: 2 }, ...] }
+
+================================================================================

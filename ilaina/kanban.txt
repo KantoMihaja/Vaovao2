@@ -1,0 +1,255 @@
+================================================================================
+  NEWAPP — DOCUMENTATION PÉDAGOGIQUE : KANBAN FRONTOFFICE
+================================================================================
+
+Ce fichier explique la page Kanban des tickets (Jour 2).
+
+
+--------------------------------------------------------------------------------
+1. OBJECTIF DE LA FONCTIONNALITÉ
+--------------------------------------------------------------------------------
+
+Afficher tous les tickets SQLite sous forme de tableau Kanban avec 3 colonnes :
+
+  - Nouveau        → statut SQLite : New
+  - In Progress    → statut SQLite : In Progress
+  - Terminé        → statut SQLite : Closed
+
+Chaque colonne affiche :
+  - le titre de la colonne + le nombre de tickets entre parenthèses
+    Exemple : Nouveau (5)
+  - les cartes tickets correspondant au statut
+
+Fonctions principales :
+  - Voir les tickets par statut
+  - Cliquer sur un ticket → modal avec tous les détails
+  - Glisser-déposer (Drag & Drop) un ticket → met à jour le statut en SQLite
+  - Bouton « Ajouter 1 ticket » → page de création existante
+
+
+--------------------------------------------------------------------------------
+2. FICHIERS CRÉÉS
+--------------------------------------------------------------------------------
+
+1. src/frontoffice/Kanban.jsx
+   → Page React Kanban (colonnes, cartes, modal, drag & drop)
+
+2. src/frontoffice/Kanban.css
+   → Styles du board, colonnes, cartes et modal
+
+3. src/frontoffice/kanbanUtils.js
+   → Constantes des 3 statuts, normalisation, regroupement par colonne
+
+4. server/services/tickets/updateTicketStatus.js
+   → Validation du statut + mise à jour SQLite
+
+5. kanban.txt
+   → Ce document pédagogique
+
+
+--------------------------------------------------------------------------------
+3. FICHIERS MODIFIÉS
+--------------------------------------------------------------------------------
+
+1. server/db/sqlite.js
+   → Ajout de updateTicketStatus(id, status)
+
+2. server/routes/tickets.js
+   → Ajout de PUT /api/tickets/:id/status
+
+3. src/api/client.js
+   → Ajout de updateTicketStatus(id, status)
+
+4. src/App.jsx
+   → Route /frontoffice/kanban
+
+5. src/components/FrontofficeLayout.jsx
+   → Lien menu « Kanban »
+
+6. package.json
+   → Dépendance @hello-pangea/dnd (drag & drop React)
+
+
+--------------------------------------------------------------------------------
+4. RÔLE DE CHAQUE FICHIER
+--------------------------------------------------------------------------------
+
+FRONTEND :
+  Kanban.jsx         → Interface Kanban complète
+  Kanban.css         → Apparence visuelle
+  kanbanUtils.js     → Logique de colonnes (3 statuts autorisés)
+  client.js          → fetchTickets(), updateTicketStatus()
+  App.jsx            → Route publique /frontoffice/kanban
+
+BACKEND :
+  routes/import.js   → GET /api/tickets, GET /api/tickets/:id (déjà existants)
+  routes/tickets.js  → PUT /api/tickets/:id/status (nouveau)
+  updateTicketStatus.js → Validation métier
+  sqlite.js          → UPDATE tickets SET status = ?
+
+
+--------------------------------------------------------------------------------
+5. TABLES SQLITE UTILISÉES
+--------------------------------------------------------------------------------
+
+Table tickets :
+  - id, external_ticket_number, date_ticket, heure_ticket
+  - titre, description, status, priority, created_at
+
+  Le Kanban lit et modifie surtout la colonne status.
+
+Table ticket_assets :
+  - ticket_id, asset_tag
+
+  Utilisée pour afficher la liste des assets sur chaque carte et dans le modal.
+
+
+--------------------------------------------------------------------------------
+6. FLUX REACT → NODE.JS → SQLite
+--------------------------------------------------------------------------------
+
+A) Chargement initial du Kanban
+
+  1. React Kanban.jsx → fetchTickets()
+  2. GET /api/tickets
+  3. Node.js → getAllTickets() → SELECT * FROM tickets + ticket_assets
+  4. React regroupe les tickets dans 3 colonnes (kanbanUtils.js)
+
+B) Clic sur un ticket (détail)
+
+  1. React ouvre un modal avec les données déjà chargées
+  2. (Optionnel) GET /api/tickets/:id pour recharger un ticket précis
+
+C) Drag & Drop (changement de statut)
+
+  1. L'utilisateur déplace une carte vers une autre colonne
+  2. React met à jour l'affichage immédiatement (optimistic UI)
+  3. React appelle updateTicketStatus(id, "In Progress")
+  4. PUT /api/tickets/5/status  body: { "status": "In Progress" }
+  5. Node.js valide le statut (New | In Progress | Closed)
+  6. UPDATE tickets SET status = ? WHERE id = ?
+  7. Réponse JSON { success, ticket }
+  8. En cas d'erreur → React annule le déplacement (rollback)
+
+
+Schéma :
+
+  React Kanban  →  PUT /api/tickets/:id/status  →  SQLite (tickets.status)
+
+
+--------------------------------------------------------------------------------
+7. FONCTIONNEMENT DU DRAG & DROP
+--------------------------------------------------------------------------------
+
+Bibliothèque : @hello-pangea/dnd (fork maintenu de react-beautiful-dnd)
+
+Structure React :
+
+  <DragDropContext onDragEnd={...}>
+    <Droppable droppableId="New">          ← colonne Nouveau
+      <Draggable draggableId="5">          ← ticket id=5
+        ...carte...
+      </Draggable>
+    </Droppable>
+    ... autres colonnes ...
+  </DragDropContext>
+
+Étapes lors d'un glisser-déposer :
+
+  1. onDragStart → l'utilisateur saisit une carte
+  2. onDragEnd reçoit :
+       - source.droppableId      = colonne d'origine (ex: "New")
+       - destination.droppableId = colonne cible (ex: "In Progress")
+       - draggableId             = id du ticket (ex: "5")
+  3. Si source ≠ destination :
+       - déplacer la carte dans le state React
+       - appeler l'API PUT pour persister en SQLite
+  4. Si l'API échoue → restaurer l'état précédent
+
+Statuts autorisés (exactement) :
+  - New
+  - In Progress
+  - Closed
+
+
+--------------------------------------------------------------------------------
+8. ROUTES API
+--------------------------------------------------------------------------------
+
+GET /api/tickets
+  → Liste tous les tickets avec asset_tags
+  → Déjà existante (routes/import.js)
+
+GET /api/tickets/:id
+  → Détail d'un ticket
+  → Déjà existante (routes/import.js)
+
+PUT /api/tickets/:id/status
+  → Met à jour le statut d'un ticket
+  → Body JSON : { "status": "In Progress" }
+  → Réponse : { "success": true, "ticket": { ... } }
+
+Exemple curl :
+
+  curl -X PUT http://localhost:3001/api/tickets/3/status \
+    -H "Content-Type: application/json" \
+    -d "{\"status\":\"Closed\"}"
+
+
+--------------------------------------------------------------------------------
+9. COMMENT TESTER LE KANBAN
+--------------------------------------------------------------------------------
+
+1. Démarrer les serveurs (voir demarrage-serveurs.txt) :
+   Terminal 1 : npm run dev:server
+   Terminal 2 : npm run dev
+
+2. Avoir des tickets en base :
+   - Importer ticket.csv via le backoffice, OU
+   - Créer un ticket via /frontoffice/create-ticket
+
+3. Ouvrir :
+   http://localhost:5173/frontoffice/kanban
+
+4. Vérifier :
+   - 3 colonnes avec compteurs (Nouveau (n), In Progress (n), Terminé (n))
+   - Tickets dans la bonne colonne selon leur status
+
+5. Tester le clic :
+   - Cliquer une carte → modal avec titre, description, priorité, statut, date, assets
+
+6. Tester le drag & drop :
+   - Glisser un ticket de « Nouveau » vers « In Progress »
+   - Recharger la page → le ticket reste dans la nouvelle colonne
+   - Vérifier en backoffice /tickets que le status a changé
+
+7. Tester le bouton :
+   - « Ajouter 1 ticket » → redirige vers /frontoffice/create-ticket
+
+8. Test API direct :
+   curl http://localhost:3001/api/tickets
+
+
+--------------------------------------------------------------------------------
+10. DÉPENDANCE INSTALLÉE
+--------------------------------------------------------------------------------
+
+  npm install @hello-pangea/dnd
+
+  Utilisée uniquement côté frontend pour le glisser-déposer des cartes.
+
+
+--------------------------------------------------------------------------------
+11. ORDRE DE DÉVELOPPEMENT (POUR REPRODUIRE)
+--------------------------------------------------------------------------------
+
+  Étape 1  — updateTicketStatus() dans sqlite.js
+  Étape 2  — Service updateTicketStatus.js + route PUT
+  Étape 3  — updateTicketStatus() dans client.js
+  Étape 4  — kanbanUtils.js (3 colonnes)
+  Étape 5  — npm install @hello-pangea/dnd
+  Étape 6  — Kanban.jsx + Kanban.css
+  Étape 7  — Route /frontoffice/kanban + menu
+  Étape 8  — kanban.txt
+
+================================================================================

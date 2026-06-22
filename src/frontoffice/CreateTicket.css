@@ -1,0 +1,221 @@
+.create-ticket-page {
+  width: 100%;
+}
+
+.create-ticket-description {
+  margin: 0;
+  padding: 1rem 1.25rem;
+  font-size: 0.95rem;
+  color: var(--text-h);
+  background: var(--bg);
+  border-radius: 12px;
+  border-left: 4px solid var(--accent);
+  box-shadow: var(--card-shadow);
+}
+
+.create-ticket-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  width: 100%;
+}
+
+.create-ticket-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  padding: 1.5rem;
+  border-radius: 16px;
+  background: var(--bg);
+  box-shadow: var(--card-shadow);
+}
+
+.create-ticket-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-h);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.create-ticket-fields input,
+.create-ticket-fields textarea,
+.create-ticket-fields select {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font: inherit;
+  font-size: 0.95rem;
+  color: var(--text-h);
+  background: var(--code-bg);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.create-ticket-fields textarea {
+  resize: vertical;
+  min-height: 110px;
+}
+
+.create-ticket-fields input:focus,
+.create-ticket-fields textarea:focus,
+.create-ticket-fields select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-bg);
+}
+
+.create-ticket-assets {
+  padding: 1.5rem;
+  border-radius: 16px;
+  background: var(--bg);
+  box-shadow: var(--card-shadow);
+}
+
+.create-ticket-assets-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.create-ticket-assets-header h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-h);
+}
+
+.create-ticket-assets-count {
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  background: var(--accent-bg);
+  color: var(--accent-dark);
+}
+
+.create-ticket-assets-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  max-height: 360px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.create-ticket-asset-item {
+  display: grid;
+  grid-template-columns: auto 110px 1fr auto;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.65rem 1rem;
+  cursor: pointer;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.9rem;
+  transition: background 0.12s;
+}
+
+.create-ticket-asset-item:last-child {
+  border-bottom: none;
+}
+
+.create-ticket-asset-item:hover {
+  background: var(--accent-bg);
+}
+
+.create-ticket-asset-item input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.create-ticket-asset-tag {
+  font-family: var(--mono);
+  font-weight: 600;
+  color: var(--accent-dark);
+}
+
+.create-ticket-asset-name {
+  color: var(--text-h);
+}
+
+.create-ticket-asset-category {
+  font-size: 0.8rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
+  background: var(--front-accent-bg);
+  color: var(--front-accent-dark);
+  text-align: center;
+}
+
+.create-ticket-message {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text);
+}
+
+.create-ticket-error {
+  margin: 0;
+  padding: 0.85rem 1.1rem;
+  border-radius: 10px;
+  background: rgba(239, 68, 68, 0.1);
+  border-left: 4px solid #ef4444;
+  color: #dc2626;
+}
+
+.create-ticket-success {
+  margin: 0;
+  padding: 0.85rem 1.1rem;
+  border-radius: 10px;
+  background: rgba(34, 197, 94, 0.12);
+  border-left: 4px solid #22c55e;
+  color: #16a34a;
+  font-weight: 500;
+}
+
+.create-ticket-submit {
+  align-self: flex-start;
+  padding: 0.75rem 1.75rem;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--accent) 0%, #8b5cf6 100%);
+  color: #fff;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+  transition: transform 0.1s, box-shadow 0.15s;
+}
+
+.create-ticket-submit:hover:not(:disabled) {
+  box-shadow: 0 6px 18px rgba(99, 102, 241, 0.45);
+}
+
+.create-ticket-submit:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.create-ticket-submit:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+@media (max-width: 768px) {
+  .create-ticket-asset-item {
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto;
+  }
+
+  .create-ticket-asset-category {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
