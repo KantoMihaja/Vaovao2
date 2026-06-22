@@ -80,6 +80,15 @@ async function createTables() {
   await seedTypeCout()
 
   await run(`
+    CREATE TABLE IF NOT EXISTS parametre_pourcentage (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      pourcentage REAL NOT NULL
+    )
+  `)
+
+  await seedParametrePourcentage()
+
+  await run(`
     CREATE TABLE IF NOT EXISTS ticket_costs (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       id_ticket INTEGER NOT NULL,
@@ -112,6 +121,13 @@ async function seedTypeCout() {
     if (!existing) {
       await run('INSERT INTO type_cout (libelle) VALUES (?)', [item.libelle])
     }
+  }
+}
+
+async function seedParametrePourcentage() {
+  const row = await get('SELECT COUNT(*) AS total FROM parametre_pourcentage')
+  if ((row?.total ?? 0) === 0) {
+    await run('INSERT INTO parametre_pourcentage (pourcentage) VALUES (?)', [25])
   }
 }
 
