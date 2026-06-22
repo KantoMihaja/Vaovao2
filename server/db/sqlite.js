@@ -77,6 +77,13 @@ async function createTables() {
     )
   `)
 
+  await run(`
+    CREATE TABLE IF NOT EXISTS "paramètre_pourcentage" (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      pourcentage REAL NOT NULL
+    )
+  `)
+
   await seedTypeCout()
 
   await run(`
